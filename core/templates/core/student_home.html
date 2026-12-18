@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+    <h2>Welcome, {{ student.name }}</h2>
+    <p>Registration Number: {{ student.registration_no }}</p>
+    {% for message in messages %}
+        <p class="{{ message.tags }}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    {% if unassigned_courses %}
+        <h3 class="section-title">Courses Needing a Seat</h3>
+        {% for course in unassigned_courses %}
+            <div class="card">
+                {{ course.name }} —
+                <a href="{% url 'choose_seat' course.id %}">Choose your seat</a>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <h3 class="section-title">Sessions</h3>
+    {% for row in session_rows %}
+        <div class="card">
+            <p><strong>{{ row.session.course.name }}</strong></p>
+            <p>Venue: {{ row.session.venue.name }}{% if row.seat %} | Seat: {{ row.seat.get_section_display }} R{{ row.seat.row_number }}S{{ row.seat.seat_in_row }}{% endif %}</p>
+            <p>Scheduled: {{ row.session.date }} | {{ row.session.start_time }} - {{ row.session.end_time }}</p>
+
+            {% if row.is_present %}
+                <p class="success">You are marked present.</p>
+            {% elif not row.seat %}
+                <p>You have no assigned seat in this venue. Contact your lecturer.</p>
+            {% elif row.session.attendance_open %}
+                <p>Attendance is open.</p>
+                <form method="post" action="{% url 'check_in' row.session.id row.seat.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Sign In</button>
+                </form>
+            {% else %}
+                <p>Attendance is closed.</p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>You have no sessions today and no open attendance sessions.</p>
+    {% endfor %}
+{% endblock %}

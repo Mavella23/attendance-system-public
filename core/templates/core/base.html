@@ -1,0 +1,22 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Attendance System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+    <div class="navbar">
+        <span class="brand">Seat Attendance System</span>
+        {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}">Log Out</a>
+        {% endif %}
+    </div>
+    <div class="page">
+        <div class="panel">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</body>
+</html>

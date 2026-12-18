@@ -1,0 +1,72 @@
+{% extends "core/base.html" %}
+{% block title %}Seat Map{% endblock %}
+{% block content %}
+    <p><a href="{% url 'lecturer_home' %}">&larr; Back to sessions</a></p>
+    <h2>{{ session.course.name }}</h2>
+    <p>Venue: {{ session.venue.name }}</p>
+
+    <h3 class="section-title">Session schedule</h3>
+    {% for message in messages %}
+        <p class="{{ message.tags }}" role="status">{{ message }}</p>
+    {% endfor %}
+    <form method="post">
+        {% csrf_token %}
+        {{ schedule_form.as_p }}
+        <button type="submit">Save schedule</button>
+    </form>
+
+    <h3 class="section-title">Attendance</h3>
+    <form method="post" action="{% url 'set_attendance_status' session.pk %}">
+        {% csrf_token %}
+        {% if session.attendance_open %}
+            <p class="success">Attendance is open.</p>
+            <button type="submit" name="action" value="close">Close attendance</button>
+        {% else %}
+            <p>Attendance is closed.</p>
+            <button type="submit" name="action" value="open">Open attendance</button>
+        {% endif %}
+    </form>
+
+    <p><strong>{{ logged_in_count }}</strong> logged in · <strong>{{ present_students|length }}</strong> present · <strong>{{ absent_students|length }}</strong> absent</p>
+    <p>The report covers {{ assigned_count }} student{{ assigned_count|pluralize }} with a seat in this venue. Logins count accounts with an active sign-in.</p>
+
+    <div class="legend">
+        <span class="legend-item"><span class="legend-swatch present"></span> Arrived</span>
+        <span class="legend-item"><span class="legend-swatch absent"></span> Not yet arrived</span>
+    </div>
+
+    <div class="venue-map">
+        {% for section in grouped_sections %}
+            <div class="venue-section">
+                <div class="venue-section-label">{{ section.label }}</div>
+                {% for row in section.rows %}
+                    <div class="venue-row{% if gap_every and forloop.counter0 > 0 and forloop.counter0|divisibleby:gap_every %} row-gap{% endif %}">
+                        {% for item in row %}
+                            <div class="map-seat {% if item.is_present %}present{% else %}absent{% endif %}">
+                                {{ item.seat.seat_in_row }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <h3 class="section-title">Students Present ({{ present_students|length }})</h3>
+    <ul>
+        {% for student in present_students %}
+            <li>{{ student.name }} ({{ student.registration_no }})</li>
+        {% empty %}
+            <li>No students have checked in.</li>
+        {% endfor %}
+    </ul>
+
+    <h3 class="section-title">Students Absent ({{ absent_students|length }})</h3>
+    <ul>
+        {% for student in absent_students %}
+            <li>{{ student.name }} ({{ student.registration_no }})</li>
+        {% empty %}
+            <li>No students are absent.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "core/base.html" %}
+{% block title %}Choose Your Seat{% endblock %}
+{% block content %}
+    <p><a href="{% url 'student_home' %}">&larr; Back to dashboard</a></p>
+    <h2>Choose Your Seat - {{ course.name }}</h2>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+    {% if venue %}
+        <p>Venue: {{ venue.name }}</p>
+        {% if grouped_sections %}
+            <p>Select an available seat to reserve it. Grey seats are taken.</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="venue-map">
+                    {% for section in grouped_sections %}
+                        <div class="venue-section">
+                            <div class="venue-section-label">{{ section.label }}</div>
+                            {% for row in section.rows %}
+                                <div class="venue-row{% if gap_every and forloop.counter0 > 0 and forloop.counter0|divisibleby:gap_every %} row-gap{% endif %}">
+                                    {% for seat in row %}
+                                        {% if seat.id in taken_seat_ids %}
+                                            <button class="map-seat map-seat-btn" type="button" disabled
+                                                    aria-label="{{ section.label }}, row {{ seat.row_number }}, seat {{ seat.seat_in_row }}, taken">
+                                                {{ seat.seat_in_row }}
+                                            </button>
+                                        {% else %}
+                                            <button class="map-seat map-seat-btn" type="submit" name="seat_id" value="{{ seat.id }}"
+                                                    aria-label="{{ section.label }}, row {{ seat.row_number }}, seat {{ seat.seat_in_row }}">
+                                                {{ seat.seat_in_row }}
+                                            </button>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </form>
+        {% else %}
+            <p>No seats have been configured for this venue.</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}

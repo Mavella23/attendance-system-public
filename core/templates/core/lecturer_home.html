@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block title %}Sessions{% endblock %}
+{% block content %}
+    <h2>Sessions</h2>
+
+    {% for session in sessions %}
+        <div class="card">
+            <p><strong>{{ session.course.name }}</strong> ({{ session.course.code }})</p>
+            <p>Venue: {{ session.venue.name }}</p>
+            <p>{{ session.date }} | {{ session.start_time }} - {{ session.end_time }}</p>
+            <p>Attendance: {% if session.attendance_open %}Open{% else %}Closed{% endif %}</p>
+            <a href="{% url 'seat_map' session.id %}">Manage session and view attendance</a>
+        </div>
+    {% empty %}
+        <p>No sessions yet. Add one from the <a href="/admin/core/session/add/">admin page</a>.</p>
+    {% endfor %}
+{% endblock %}
